@@ -2,6 +2,14 @@
 
 A simple REST API for importing bank accounts transactions and collecting statistics to better manage personal budget.
 
+## Important: Implementation Branch
+The full implementation, including business logic and tests, is located on the feature branch. Please switch to it to review the code:
+
+```bash
+git checkout feature-bank-transactions-api
+````
+Note: You can also view the full implementation and technical discussion in the Pull Request tab.
+
 ## Features
 - **CSV Import**: Smart separator detection (`,` , `;` , `\t`) and row-by-row validation.
 - **Statistics**: Aggregated monthly data with full transaction lists in a single response.
