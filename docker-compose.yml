@@ -1,0 +1,44 @@
+version: '3.8'
+
+services:
+  mongodb:
+    image: mongo:7.0
+    container_name: bank-transactions-mongodb
+    ports:
+      - "27017:27017"
+    environment:
+      MONGO_INITDB_DATABASE: bank_transactions
+    volumes:
+      - mongodb_data:/data/db
+    networks:
+      - bank-transactions-network
+    healthcheck:
+      test: echo 'db.runCommand("ping").ok' | mongosh localhost:27017/test --quiet
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: bank-transactions-api
+    ports:
+      - "8080:8080"
+    environment:
+      - SPRING_DATA_MONGODB_URI=mongodb://bank-transactions-mongodb:27017/bank_transactions
+      - SPRING_MONGODB_URI=mongodb://bank-transactions-mongodb:27017/bank_transactions
+    command: [ "--spring.data.mongodb.uri=mongodb://mongodb:27017/bank_transactions", "--spring.mongodb.uri=mongodb://mongodb:27017/bank_transactions" ]
+    depends_on:
+      mongodb:
+        condition: service_healthy
+    networks:
+      - bank-transactions-network
+    restart: unless-stopped
+
+volumes:
+  mongodb_data:
+
+networks:
+  bank-transactions-network:
+    driver: bridge
